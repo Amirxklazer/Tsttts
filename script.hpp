@@ -25,7 +25,7 @@ struct Block {
 static bool isAnimName(const std::string& n) { static const char* k[] = {"dance","nod","point","laugh","shiver","sit","look","stomp","float","jump","cheer","tilt","shrug","sway","bounce","clap","zoomies","twirl","sneak","dizzy","salute"}; for (auto x : k) if (n == x) return true; return false; }
 static std::map<std::string, Block> BLOCKS;
 static const int CH_LEN[6] = {0, 31, 35, 40, 45, 40};
-static const char* CH_NAME[6] = {"", "Lost the Ash", "Further Inn", "Lowest Point", "Never", "Safe Ascent"};
+static const char* CH_NAME[6] = {"", "New Game", "Out of Order", "Night Shift", "Bot Riot", "Rooftop Rules"};
 static std::map<int, std::string> DAY_T[6];
 static std::string dayTitleOf(int ch, int d) { auto it = DAY_T[ch].find(d); return it == DAY_T[ch].end() ? "" : it->second; }
 static int pkKey(int ch, int d) { return ch == 1 ? d : ch * 100 + d; }

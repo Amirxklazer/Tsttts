@@ -4,7 +4,7 @@ static const char* STORY_C3NEW = R"IL(
 # ---- CH3 DAY 1
 script c3_1
 title The Hum Begins
-card CHAPTER 3|Lowest Point
+card CHAPTER 3|Night Shift
 bars on
 scene hall amir dalia gabriel
 cast amir 400

@@ -4,7 +4,7 @@ static const char* STORY_CH2A = R"IL(
 # ================================================================ CH2 DAY 1
 script c2_1
 title The Reopening Plan
-card CHAPTER 2|Further Inn
+card CHAPTER 2|Out of Order
 bars on
 scene room amir
 cast amir 800

@@ -13,7 +13,7 @@ INCLUDES    := .
 
 APP_TITLE   := Ilot14 World
 APP_AUTHOR  := Amir
-APP_VERSION := 0.9.0
+APP_VERSION := 0.10.0
 
 ARCH   := -march=armv8-a+crc+crypto -mtune=cortex-a57 -mtp=soft -fPIE
 CFLAGS := -g -Wall -O2 -ffunction-sections $(ARCH) $(DEFINES) -D__SWITCH__ \
@@ -23,7 +23,7 @@ CFLAGS += $(INCLUDE)
 CXXFLAGS := $(CFLAGS) -fno-rtti -fno-exceptions -std=gnu++17
 ASFLAGS  := -g $(ARCH)
 LDFLAGS   = -specs=$(DEVKITPRO)/libnx/switch.specs -g $(ARCH) -Wl,-Map,$(notdir $*.map)
-LIBS     := $(shell $(DEVKITPRO)/portlibs/switch/bin/sdl2-config --libs) -lnx -lm
+LIBS     := $(shell $(DEVKITPRO)/portlibs/switch/bin/sdl2-config --libs) -lGLESv2 -lEGL -lglapi -ldrm_nouveau -lnx -lm
 LIBDIRS  := $(PORTLIBS) $(LIBNX)
 
 ifneq ($(BUILD),$(notdir $(CURDIR)))

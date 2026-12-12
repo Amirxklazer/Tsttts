@@ -95,7 +95,7 @@ static void drawBackdrop(const std::string& bg, int t) {
     } else if (bg == "inn") {
         gradient(0, 600, C(160, 66, 76), C(120, 40, 55)); rect(0, 600, SCR_W, 120, C(90, 40, 55));
         for (int x = 60; x < SCR_W; x += 300) { rect(x, 330, 130, 270, C(70, 28, 36)); rect(x + 10, 340, 110, 250, C(100, 40, 50)); text("NST", x + 65, 300, 1.4f, C(255, 215, 120), 1); }
-        text("FURTHER INN", 640, 90, 3, C(255, 215, 120, 180), 1, 6);
+        text("OUT OF ORDER", 640, 90, 3, C(255, 215, 120, 180), 1, 6);
     } else if (bg == "elev") {
         rect(0, 0, SCR_W, SCR_H, C(110, 114, 124));
         for (int x = 0; x < SCR_W; x += 4) rect(x, 0, 1, SCR_H, C(255, 255, 255, 8 + (x % 16)));
@@ -731,9 +731,9 @@ static void drawTitleMenu() {
     text("\xC3\x8E L O T 1 4", 110, 98, 6.6f, WHITE, 0, 4);
     text("W O R L D   //   BLUEPRINT SERIES", 114, 180, 1.5f, C(255, 255, 255, 200));
     SlotInfo last; if (g.st.lastSlot > 0) last = slotInfo(g.st.lastSlot);
-    const char* names[] = {"CONTINUE", "NEW GAME", "SAVE SLOTS", "DAY SELECT", "CHAPTERS", "CO-OP", "CUSTOMIZE", "EXTRAS", "SETTINGS", "EXIT TO HOMEBREW MENU"};
-    for (int i = 0; i < 10; i++) bpButton(130, 212 + i * 42, 560, 36, names[i], g.sel == i, i != 0 || last.exists, i);
-    if (g.msgT > 0) text(g.msg, 130, 642, 1.4f, C(255, 220, 120));
+    const char* names[] = {"CONTINUE", "NEW GAME", "SAVE SLOTS", "DAY SELECT", "CHAPTERS", "CO-OP", "CUSTOMIZE", "EXTRAS", "SETTINGS", "ROOFTOP RULES  (3D)", "EXIT TO HOMEBREW MENU"};
+    for (int i = 0; i < 11; i++) bpButton(130, 208 + i * 40, 560, 34, names[i], g.sel == i, i != 0 || last.exists, i);
+    if (g.msgT > 0) text(g.msg, 130, 660, 1.4f, C(255, 220, 120));
     if (g.sel == 0 && last.exists) text("Slot " + std::to_string(g.st.lastSlot) + " - Ch." + std::to_string(last.chapter) + " Day " + std::to_string(last.day), 710, 224, 1.3f, C(255, 255, 255, 180));
     if (g.sel == 4) text(g.st.unl[2] ? "Next chapters unlocked!" : "5 chapters, 191 days", 710, 392, 1.3f, C(120, 255, 190));
     if (g.sel == 5) text("Local multiplayer: up to 4 players", 710, 434, 1.3f, C(120, 255, 190));
@@ -755,7 +755,7 @@ static void drawSlotList(const std::string& heading, const std::string& hint) {
         text("SLOT " + std::to_string(i), 140, y + 16, 2.4f, s ? ORANGE : WHITE, 0, 3);
         if (si.exists) {
             std::string t = dayTitleOf(si.chapter, si.day);
-            text("CH" + std::to_string(si.chapter) + "  -  DAY " + std::to_string(si.day) + "  -  " + t, 140, y + 60, 1.7f, WHITE);
+            text(si.chapter >= 5 ? std::string("CH5  -  Rooftop Rules (3D)") : "CH" + std::to_string(si.chapter) + "  -  DAY " + std::to_string(si.day) + "  -  " + t, 140, y + 60, 1.7f, WHITE);
             text(fmtTime(si.frames), 1150, y + 16, 1.7f, C(255, 255, 255, 190), 2);
         } else text("EMPTY", 140, y + 60, 1.7f, C(255, 255, 255, 140));
     }
@@ -840,11 +840,11 @@ static void drawChapters() {
     blueprintBG();
     text("CHAPTERS", 110, 100, 3.4f, WHITE, 0, 6);
     struct Ch { const char* n; const char* t; std::string d; bool un; };
-    Ch chs[5] = {{"CHAPTER 1  -  31 DAYS", "LOST THE ASH", "The Dalia quest, the hornets, the Backrooms, Prime, Îlot14 Day.", true},
+    Ch chs[5] = {{"CHAPTER 1  -  31 DAYS", "NEW GAME", "The Dalia quest, the hornets, the Backrooms, Prime, Îlot14 Day.", true},
                  {"CHAPTER 2  -  35 DAYS", "FURTHER INN", g.st.unl[2] ? "Reopen the Inn. The ledger, the knocking, Room 000." : "Finish Day 31 of Chapter 1 to unlock.", g.st.unl[2]},
-                 {"CHAPTER 3  -  40 DAYS", "LOWEST POINT", g.st.unl[3] ? "Level 18. Doors with names. The shape behind the glass." : "Finish Day 35 of Chapter 2 to unlock.", g.st.unl[3]},
-                 {"CHAPTER 4  -  45 DAYS", "NEVER", g.st.unl[4] ? "The list of Nevers. Signs, rules and the building's oldest promise." : "Finish Day 40 of Chapter 3 to unlock.", g.st.unl[4]},
-                 {"CHAPTER 5", "SAFE ASCENT", g.st.unl[5] ? "The long safe climb back up." : "Finish Day 45 of Chapter 4.", g.st.unl[5]}};
+                 {"CHAPTER 3  -  40 DAYS", "NIGHT SHIFT", g.st.unl[3] ? "Level 18. Doors with names. The shape behind the glass." : "Finish Day 35 of Chapter 2 to unlock.", g.st.unl[3]},
+                 {"CHAPTER 4  -  45 DAYS", "BOT RIOT", g.st.unl[4] ? "The list of Nevers. Signs, rules and the building's oldest promise." : "Finish Day 40 of Chapter 3 to unlock.", g.st.unl[4]},
+                 {"CHAPTER 5  -  3D", "ROOFTOP RULES", "First person. The government, the chips, the metro, the rebuild.", true}};
     for (int i = 0; i < 5; i++) {
         float y = 140 + i * 100; bool sel = g.sel == i;
         HITS.push_back({110, y, 1060, 92, 0, i});

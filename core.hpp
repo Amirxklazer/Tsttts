@@ -122,10 +122,7 @@ static float rndf() { return (rnd() & 0xFFFFFF) / 16777216.0f; }
 static int rndi(int a, int b) { return a + (int)(rnd() % (u32)(b - a + 1)); }
 
 // ---------- init ----------
-static bool gfxInit(bool headless) {
-    Uint32 flags = SDL_INIT_VIDEO | SDL_INIT_JOYSTICK;
-    if (SDL_Init(flags) != 0) { fprintf(stderr, "SDL_Init: %s\n", SDL_GetError()); return false; }
-    SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "1");
+static bool gfxOpen(bool headless) {
     G.win = SDL_CreateWindow("Ilot14", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, SCR_W, SCR_H, 0);
     if (!G.win) { fprintf(stderr, "window: %s\n", SDL_GetError()); return false; }
     G.ren = SDL_CreateRenderer(G.win, -1, headless ? SDL_RENDERER_SOFTWARE : (SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC));
@@ -144,6 +141,17 @@ static bool gfxInit(bool headless) {
     G.fontTex = SDL_CreateTextureFromSurface(G.ren, s);
     SDL_SetTextureBlendMode(G.fontTex, SDL_BLENDMODE_BLEND);
     SDL_FreeSurface(s);
+    return true;
+}
+static void gfxClose() {
+    SDL_DestroyTexture(G.fontTex); SDL_DestroyTexture(G.zoomTex); SDL_DestroyRenderer(G.ren); SDL_DestroyWindow(G.win);
+    G.fontTex = G.zoomTex = nullptr; G.ren = nullptr; G.win = nullptr;
+}
+static bool gfxInit(bool headless) {
+    Uint32 flags = SDL_INIT_VIDEO | SDL_INIT_JOYSTICK;
+    if (SDL_Init(flags) != 0) { fprintf(stderr, "SDL_Init: %s\n", SDL_GetError()); return false; }
+    SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "1");
+    if (!gfxOpen(headless)) return false;
     for (int i = 0; i < SDL_NumJoysticks(); i++) {
         SDL_Joystick* j = SDL_JoystickOpen(i);
         if (j) G.pads.push_back(j);

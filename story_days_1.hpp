@@ -4,7 +4,7 @@ static const char* STORY_DAYS_1 = R"IL(
 # ================================================================ DAY 1
 script day_1
 title The Dalia Quest
-card CHAPTER 1|Lost the Ash
+card CHAPTER 1|New Game
 toast Walk: stick / D-pad.   Talk / use: A.   Menu: +
 bars on
 scene room amir

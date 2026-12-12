@@ -1015,7 +1015,7 @@ fx flash
 bars off
 scene off
 set inn_open 2
-card TO BE CONTINUED|Chapter 3: Lowest Point is now open.
+card TO BE CONTINUED|Chapter 3: Night Shift is now open.
 # VIGNETTE
 bars on
 scene outside amir dalia

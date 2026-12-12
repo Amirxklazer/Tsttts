@@ -1,3 +1,7 @@
+v0.10.0 - CHAPTER 5 "ROOFTOP RULES" (first-person 3D). Title menu > ROOFTOP RULES (3D).
+L-stick move, R-stick look, A use/hold, B hurry, + pause. New files: r3d.hpp people3d.hpp hair3d.hpp rooftop.hpp.
+PC build now also needs -lGLESv2.
+
 ILOT14 WORLD  v0.6.0 M2  (Nintendo Switch homebrew, C++ / SDL2 / libnx)
 
 CONTROLS

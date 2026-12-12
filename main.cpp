@@ -4,6 +4,7 @@
 #include "chars.hpp"
 #include "illit.hpp"
 #include "phone.hpp"
+#include "rooftop.hpp"
 #ifdef __SWITCH__
 #include <switch.h>
 #endif
@@ -33,6 +34,7 @@ static void loadStory() {
 }
 
 // ---------------------------------------------------------------- menus
+static bool want3D = false;
 static void setMsg(const std::string& m) { g.msg = m; g.msgT = 180; }
 
 static void settingsInput(const Input& in, int back) {
@@ -52,6 +54,7 @@ static void settingsInput(const Input& in, int back) {
 
 static void enterPlayFromSlot(int s) {
     if (!readSlot(s)) { setMsg("That slot is empty."); return; }
+    if (g.chapter >= 5) { want3D = true; return; }
     g.mode = M_PLAY;
     startDay(g.day);
 }
@@ -59,8 +62,8 @@ static void enterPlayFromSlot(int s) {
 static void updateMenus(const Input& in) {
     switch (g.mode) {
         case M_TITLE: {
-            if (in.hit(B_UP)) g.sel = (g.sel + 9) % 10;
-            if (in.hit(B_DOWN)) g.sel = (g.sel + 1) % 10;
+            if (in.hit(B_UP)) g.sel = (g.sel + 10) % 11;
+            if (in.hit(B_DOWN)) g.sel = (g.sel + 1) % 11;
             if (in.hit(B_A)) {
                 if (g.sel == 0) {
                     if (g.st.lastSlot > 0 && slotInfo(g.st.lastSlot).exists) enterPlayFromSlot(g.st.lastSlot);
@@ -70,7 +73,7 @@ static void updateMenus(const Input& in) {
                 else if (g.sel == 3) {
                     g.mode = M_DAYSEL;
                     SlotInfo li = g.st.lastSlot > 0 ? slotInfo(g.st.lastSlot) : SlotInfo();
-                    g.dsCh = li.exists && g.st.unl[li.chapter] ? li.chapter : 1;
+                    g.dsCh = li.exists && g.st.unl[li.chapter] ? std::min(4, li.chapter) : 1;
                     g.sel = std::max(0, std::min(CH_LEN[g.dsCh] - 1, g.st.maxD[g.dsCh] - 1));
                     if (g.slot < 1) g.slot = g.st.lastSlot > 0 ? g.st.lastSlot : 1;
                 }
@@ -79,6 +82,7 @@ static void updateMenus(const Input& in) {
                 else if (g.sel == 6) { g.mode = M_CUSTOM; g.custSel = 0; }
                 else if (g.sel == 7) { g.mode = M_EXTRAS; g.extSel = 0; }
                 else if (g.sel == 8) { g.mode = M_SETTINGS; g.sel = 0; }
+                else if (g.sel == 9) want3D = true;
                 else g.quit = true;
             }
         } break;
@@ -88,7 +92,8 @@ static void updateMenus(const Input& in) {
             if (in.hit(B_B)) { g.mode = M_TITLE; g.sel = 4; }
             if (in.hit(B_A)) {
                 int c = g.sel + 1;
-                if (!g.st.unl[c]) setMsg(c == 2 ? "Locked. Finish Day 31 of Chapter 1 first." : c == 3 ? "Locked. Finish Day 35 of Chapter 2 first." : c == 4 ? "Locked. Finish Day 40 of Chapter 3 first." : "Locked. Finish Day 45 of Chapter 4 first.");
+                if (c == 5) want3D = true;
+                else if (!g.st.unl[c]) setMsg(c == 2 ? "Locked. Finish Day 31 of Chapter 1 first." : c == 3 ? "Locked. Finish Day 35 of Chapter 2 first." : c == 4 ? "Locked. Finish Day 40 of Chapter 3 first." : "Locked. Finish Day 45 of Chapter 4 first.");
                 else {
                     g.mode = M_DAYSEL; g.dsCh = c; g.sel = std::max(0, std::min(CH_LEN[c] - 1, g.st.maxD[c] - 1));
                     if (g.slot < 1) g.slot = g.st.lastSlot > 0 ? g.st.lastSlot : 1;
@@ -220,7 +225,7 @@ static void updateMenus(const Input& in) {
             if (in.hit(B_UP)) g.sel = std::max(0, g.sel - 8);
             if (in.hit(B_DOWN)) g.sel = std::min(len - 1, g.sel + 8);
             if (in.hit(B_L) && g.dsCh > 1) { g.dsCh--; g.sel = std::min(g.sel, CH_LEN[g.dsCh] - 1); }
-            if (in.hit(B_R) && g.dsCh < 5 && g.st.unl[g.dsCh + 1]) { g.dsCh++; g.sel = std::min(g.sel, CH_LEN[g.dsCh] - 1); }
+            if (in.hit(B_R) && g.dsCh < 4 && g.st.unl[g.dsCh + 1]) { g.dsCh++; g.sel = std::min(g.sel, CH_LEN[g.dsCh] - 1); }
             if (in.hit(B_B)) { g.mode = M_TITLE; g.sel = 3; }
             if (in.hit(B_A)) {
                 if (g.sel + 1 <= g.st.maxD[g.dsCh]) startDayFromSelect(g.dsCh, g.sel + 1);
@@ -512,7 +517,7 @@ static void applySeq() {
 
 static bool ILLIT_TEST = false;
 int main(int argc, char** argv) {
-    std::string miniArg; long maxFrames = -1; bool check = false, ai = false, fast = false; int startDay0 = 0, startCh = 1;
+    rt::TestOpt rtOpt; std::string miniArg; long maxFrames = -1; bool check = false, ai = false, fast = false; int startDay0 = 0, startCh = 1;
     for (int i = 1; i < argc; i++) {
         std::string a = argv[i];
         auto next = [&]() { return i + 1 < argc ? std::string(argv[++i]) : std::string(); };
@@ -535,6 +540,12 @@ int main(int argc, char** argv) {
         else if (a == "--day") startDay0 = atoi(next().c_str());
         else if (a == "--autowin") AUTOWIN = true;
         else if (a == "--ch") startCh = atoi(next().c_str());
+        else if (a == "--rt") { rtOpt.step = atoi(next().c_str()); }
+        else if (a == "--rt-shot") rtOpt.shot = next();
+        else if (a == "--rt-cam") { auto p = splitStr(next(), ','); if (p.size() >= 2) { rtOpt.yaw = (float)atof(p[0].c_str()); rtOpt.pitch = (float)atof(p[1].c_str()); } if (p.size() >= 4) { rtOpt.x = (float)atof(p[2].c_str()); rtOpt.z = (float)atof(p[3].c_str()); } }
+        else if (a == "--rt-wait") rtOpt.wait = (float)atof(next().c_str());
+        else if (a == "--rt-skip") rtOpt.skip = atoi(next().c_str());
+        else if (a == "--rt-speed") rtOpt.speed = (float)atof(next().c_str());
         else if (a == "--illit-t") { IL_FORCE_T = (float)atof(next().c_str()); ILLIT_TEST = true; }
     }
     buildData();
@@ -551,6 +562,7 @@ int main(int argc, char** argv) {
     if (!gfxInit(headless)) return 1;
     ensureDir();
     loadSettings(); phLoad();
+    if (!rtOpt.shot.empty()) { gfxClose(); rt::run(&rtOpt); SDL_Quit(); return 0; }
     if (ai) TEST_AI = true;
     if (BOT && !ai) AUTOWIN = true;
     if (BOT || startDay0) {
@@ -585,6 +597,12 @@ int main(int argc, char** argv) {
         { auto it = TAPS.find(botFrames); if (it != TAPS.end()) G.taps.push_back(it->second); }
         pollInput(in);
         update(in);
+        if (want3D) {   // the 3D chapter owns the screen until you leave it
+            want3D = false;
+            gfxClose(); rt::run(); if (!gfxOpen(headless)) break;
+            g.mode = M_TITLE; g.sel = 9; g.vs = V_NONE; g.stack.clear(); in = Input();
+            continue;
+        }
         bool wantShot = SHOT_FRAMES.count(botFrames) > 0;
         if (!NODRAW || wantShot) {
             SDL_SetRenderDrawColor(G.ren, 0, 0, 0, 255);

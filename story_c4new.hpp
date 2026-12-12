@@ -4,7 +4,7 @@ static const char* STORY_C4NEW = R"IL(
 # ---- c4 DAY 1
 script c4_1
 title Never 1: The Lamp
-card CHAPTER 4|Never
+card CHAPTER 4|Bot Riot
 bars on
 scene hall amir dalia gabriel
 cast amir 300
