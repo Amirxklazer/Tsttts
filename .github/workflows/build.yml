@@ -11,8 +11,16 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: devkitpro/devkita64:20260219   # pinned on purpose, do not use :latest
+      env:
+        DEVKITPRO: /opt/devkitpro
+        DEVKITARM: /opt/devkitpro/devkitARM
+        DEVKIT_A64: /opt/devkitpro/devkitA64
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          submodules: recursive
 
       - name: Make sure SDL2 for Switch is present
         run: |
@@ -22,13 +30,27 @@ jobs:
           "$DEVKITPRO/portlibs/switch/bin/sdl2-config" --version
 
       - name: Build
-        run: make -j"$(nproc)"
+        run: |
+          make clean
+          make -j"$(nproc)"
 
-      - name: Check output
-        run: ls -l Ilot14.nro
+      - name: Verify build outputs
+        run: |
+          test -s Ilot14.nro
+          test -s Ilot14.nacp
+          test -s Ilot14.elf
+          ls -lh Ilot14.nro Ilot14.nacp Ilot14.elf
 
-      - uses: actions/upload-artifact@v4
+      - name: Package project files
+        run: |
+          mkdir -p package
+          cp Ilot14.nro Ilot14.nacp Ilot14.elf icon.jpg Makefile README.txt package/
+          cp -- *.cpp *.hpp *.h package/
+          cp -a .github package/
+
+      - name: Upload build and project files
+        uses: actions/upload-artifact@v4
         with:
-          name: Ilot14-World-nro
-          path: Ilot14.nro
+          name: Ilot14-World-${{ github.sha }}
+          path: package/
           if-no-files-found: error
